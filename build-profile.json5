@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "D:/DevEcoStudioProjects/Time.p12",
+          "storePassword": "0000001D474D664BF97B0DB53BF8ED48EAEB194F4C129EEF337A1BA76161E934EC8FCB11F165E4491B6C64F082",
+          "keyAlias": "Time",
+          "keyPassword": "0000001D389B02608BBC5F28760F989C05AF924A10CF17712F7D844A5A1A33A6E654CD49595A0DD97490C6D0B9",
+          "signAlg": "SHA256withECDSA",
+          "profile": "D:/DevEcoStudioProjects/TimeRelease.p7b",
+          "certpath": "D:/DevEcoStudioProjects/Time.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "6.0.2(22)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
