@@ -1,4 +1,21 @@
 import { Task } from '../model/Task';
+import { router } from '@kit.ArkUI';
+
+class TaskParams {
+  task: string;
+  constructor(task: string) {
+    this.task = task;
+  }
+}
+
+class RouteOptions implements router.RouterOptions {
+  url: string;
+  params?: Object;
+  constructor(url: string, params?: Object) {
+    this.url = url;
+    this.params = params;
+  }
+}
 
 @Component
 export struct TaskItem {
@@ -65,6 +82,11 @@ export struct TaskItem {
           }
 
           Row() {
+            if (this.task.reminderType === 'alarm') {
+              Text('⏰')
+                .fontSize(12)
+                .margin({ right: 6 })
+            }
             Text(this.task.category)
               .fontSize(10)
               .fontColor('#333333')
@@ -89,10 +111,9 @@ export struct TaskItem {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
       .onClick(() => {
-        this.getUIContext().getRouter().pushUrl({
-          url: 'pages/Detail',
-          params: { task: JSON.stringify(this.task) }
-        });
+        let params = new TaskParams(JSON.stringify(this.task));
+        let options = new RouteOptions('pages/Detail', params);
+        this.getUIContext().getRouter().pushUrl(options);
       })
 
       // Delete icon or other action

@@ -22,6 +22,7 @@ export struct QuickAdd {
   @State blocks: DraftBlock[] = [];
   @State category: string = '生活';
   @State repeat: string = 'none';
+  @State reminderType: 'notification' | 'alarm' = 'notification';
   @State endDate: Date | null = null;
 
   onAdd: (task: Task) => void = () => {};
@@ -56,6 +57,14 @@ export struct QuickAdd {
       case '每月': this.repeat = 'monthly'; break;
       default: this.repeat = 'none'; break;
     }
+  }
+
+  getReminderText(type: 'notification' | 'alarm'): string {
+    return type === 'alarm' ? '全屏闹钟' : '横幅通知';
+  }
+
+  setReminderFromText(text: string) {
+    this.reminderType = text === '全屏闹钟' ? 'alarm' : 'notification';
   }
 
   formatDate(d: Date): string {
@@ -180,6 +189,13 @@ export struct QuickAdd {
       }.width('100%').margin({ bottom: 12 }).justifyContent(FlexAlign.Start)
 
       Row() {
+        Text('提醒: ').fontSize(14).fontColor('#333333').margin({ right: 8 })
+        Select([{ value: '横幅通知' }, { value: '全屏闹钟' }])
+          .value(this.getReminderText(this.reminderType)).font({ size: 14 }).fontColor('#333333')
+          .onSelect((index: number, value: string) => this.setReminderFromText(value))
+      }.width('100%').margin({ bottom: 12 }).justifyContent(FlexAlign.Start)
+
+      Row() {
         Text('重复: ').fontSize(14).fontColor('#333333').margin({ right: 8 })
         Select([{ value: '不重复' }, { value: '每天' }, { value: '每周' }, { value: '每月' }])
           .value(this.getRepeatText(this.repeat)).font({ size: 14 }).fontColor('#333333')
@@ -262,7 +278,8 @@ export struct QuickAdd {
             '',
             timeBlocks,
             [],
-            endDateStr
+            endDateStr,
+            this.reminderType
           );
           this.onAdd(t);
           this.controller.close();

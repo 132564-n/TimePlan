@@ -113,7 +113,8 @@ export class Database {
         `您的日程「${task.title}」时间到了`,
         dateObj,
         0, // 准时提醒
-        task.repeat
+        task.repeat,
+        task.reminderType // 传递提醒方式
       );
       if (reminderId > 0) {
         block.reminderId = reminderId;
@@ -154,7 +155,8 @@ export class Database {
             return new TimeBlock(b.startTime as string, b.endTime as string, b.reminderId as number);
           }) : undefined,
           cDates,
-          t.endDate as string
+          t.endDate as string,
+          (t.reminderType as 'notification' | 'alarm') || 'notification'
         );
       });
       return tasks;
@@ -190,7 +192,8 @@ export class Database {
       task.remark,
       task.timeBlocks ? task.timeBlocks.map(b => new TimeBlock(b.startTime, b.endTime, b.reminderId)) : undefined,
       cDates,
-      task.endDate
+      task.endDate,
+      task.reminderType
     ));
     await this.saveTasks(tasks);
   }
@@ -218,7 +221,8 @@ export class Database {
         task.remark,
         task.timeBlocks ? task.timeBlocks.map(b => new TimeBlock(b.startTime, b.endTime, b.reminderId)) : undefined,
         cDates,
-        task.endDate
+        task.endDate,
+        task.reminderType
       );
       await this.saveTasks(tasks);
     }

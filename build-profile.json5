@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "storeFile": "D:/DevEcoStudioProjects/Time.p12",
-          "storePassword": "0000001D474D664BF97B0DB53BF8ED48EAEB194F4C129EEF337A1BA76161E934EC8FCB11F165E4491B6C64F082",
-          "keyAlias": "Time",
-          "keyPassword": "0000001D389B02608BBC5F28760F989C05AF924A10CF17712F7D844A5A1A33A6E654CD49595A0DD97490C6D0B9",
+          "certpath": "C:\\Users\\wengchenhao\\.ohos\\config\\default_TimePlan_US6kUanJbyal1xu_4Ebb9euocRrzKtncpcFs3sWEyvY=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BFA288A743174C32C277C5153CFCAA419E449A115B696FA2C1DE880CD3B333C92C6650BA786912D",
+          "profile": "C:\\Users\\wengchenhao\\.ohos\\config\\default_TimePlan_US6kUanJbyal1xu_4Ebb9euocRrzKtncpcFs3sWEyvY=.p7b",
           "signAlg": "SHA256withECDSA",
-          "profile": "D:/DevEcoStudioProjects/TimeRelease.p7b",
-          "certpath": "D:/DevEcoStudioProjects/Time.cer"
+          "storeFile": "C:\\Users\\wengchenhao\\.ohos\\config\\default_TimePlan_US6kUanJbyal1xu_4Ebb9euocRrzKtncpcFs3sWEyvY=.p12",
+          "storePassword": "0000001B21C327F548C36DE0BA9CBF41BBD23F4FF062D4D6CB1F0616EB5E8E4040C225A039FB86F9FE85A7"
         }
       }
     ],

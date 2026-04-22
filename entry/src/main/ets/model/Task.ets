@@ -21,6 +21,7 @@ export class Task {
   category: '学习' | '工作' | '生活' | '灵感';
   isCompleted: boolean;
   repeat: 'none' | 'daily' | 'weekly' | 'monthly';
+  reminderType: 'notification' | 'alarm'; // 新增：提醒方式
   remark?: string;
   completedDates?: string[];
   endDate?: string;
@@ -36,7 +37,8 @@ export class Task {
     remark?: string,
     timeBlocks?: TimeBlock[],
     completedDates: string[] = [],
-    endDate?: string
+    endDate?: string,
+    reminderType: 'notification' | 'alarm' = 'notification'
   ) {
     this.id = id;
     this.title = title;
@@ -48,6 +50,7 @@ export class Task {
     this.remark = remark;
     this.completedDates = completedDates;
     this.endDate = endDate;
+    this.reminderType = reminderType;
     if (timeBlocks) {
       this.timeBlocks = timeBlocks;
     } else if (time) {

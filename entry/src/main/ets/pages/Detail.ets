@@ -89,6 +89,14 @@ struct Detail {
     return `${hr}:${min}`;
   }
 
+  getReminderText(type: 'notification' | 'alarm'): string {
+    return type === 'alarm' ? '全屏闹钟' : '横幅通知';
+  }
+
+  setReminderFromText(text: string) {
+    this.task.reminderType = text === '全屏闹钟' ? 'alarm' : 'notification';
+  }
+
   async saveChanges() {
     if (this.task.title.trim() === '') {
       try {
@@ -191,6 +199,16 @@ struct Detail {
                 .value(this.task.category)
                 .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
                 .onSelect((idx: number, val: string) => this.task.category = val as '学习' | '工作' | '生活' | '灵感')
+            }.width('100%').height(50).justifyContent(FlexAlign.SpaceBetween)
+
+            Divider().color('#F0F0F0')
+
+            Row() {
+              Text('提醒方式').fontSize(16).fontColor('#333333')
+              Select([{ value: '横幅通知' }, { value: '全屏闹钟' }])
+                .value(this.getReminderText(this.task.reminderType || 'notification'))
+                .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
+                .onSelect((idx: number, val: string) => this.setReminderFromText(val))
             }.width('100%').height(50).justifyContent(FlexAlign.SpaceBetween)
 
             Divider().color('#F0F0F0')
