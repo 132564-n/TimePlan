@@ -1,5 +1,12 @@
 import { Task } from '../model/Task';
 
+export interface DateItem {
+  dateStr: string;
+  day: number;
+  weekday: string;
+  isToday: boolean;
+}
+
 export class DateUtil {
   static getTodayDateString(): string {
     const date = new Date();
@@ -15,6 +22,31 @@ export class DateUtil {
 
   static parseDate(dateStr: string): Date {
     return new Date(dateStr);
+  }
+
+  static getWeekday(date: Date): string {
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return weekdays[date.getDay()];
+  }
+
+  static getNext7Days(): DateItem[] {
+    const result: DateItem[] = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = DateUtil.formatDate(today);
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dateStr = DateUtil.formatDate(d);
+      result.push({
+        dateStr: dateStr,
+        day: d.getDate(),
+        weekday: DateUtil.getWeekday(d),
+        isToday: dateStr === todayStr
+      });
+    }
+    return result;
   }
 
   static getDaysInMonth(year: number, month: number): number {

@@ -1,5 +1,5 @@
 import { Goal } from '../model/Goal';
-import { Database } from '../model/Database';
+import { SQLiteDatabase } from '../model/SQLiteDatabase';
 import { GoalAdd } from '../components/GoalAdd';
 import common from '@ohos.app.ability.common';
 
@@ -7,7 +7,7 @@ import common from '@ohos.app.ability.common';
 export struct GoalView {
   @Prop @Watch('onRefreshToggle') refreshFlag: boolean;
   @State goals: Goal[] = [];
-  private db: Database = Database.getInstance();
+  private db: SQLiteDatabase = SQLiteDatabase.getInstance();
 
   dialogController: CustomDialogController = new CustomDialogController({
     builder: GoalAdd({
@@ -102,6 +102,24 @@ export struct GoalView {
                       Text(`截止: ${item.deadline}`)
                         .fontSize(12).fontColor('#555555')
                     }.margin({ top: 6 })
+
+                    if (item.totalTasks > 0) {
+                      Row() {
+                        Progress({ value: item.completedTasks, total: item.totalTasks, type: ProgressType.Linear })
+                          .layoutWeight(1)
+                          .height(6)
+                          .color('#8EC8D0')
+                          .backgroundColor('#F0F0F0')
+                          .borderRadius(3)
+                        
+                        Text(`${item.completedTasks}/${item.totalTasks}`)
+                          .fontSize(12)
+                          .fontColor('#666666')
+                          .margin({ left: 8 })
+                      }
+                      .width('100%')
+                      .margin({ top: 8 })
+                    }
                   }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
                   Text('删除')
@@ -111,7 +129,7 @@ export struct GoalView {
                 .width('100%').padding(16).backgroundColor('#FFFFFF')
                 .borderRadius(12).shadow({ radius: 8, color: 'rgba(0,0,0,0.05)', offsetY: 4 })
               }
-            }, (item: Goal) => item.id + '_' + item.isCompleted)
+            }, (item: Goal) => item.id + '_' + item.isCompleted + '_' + item.progress)
             
             ListItem() {
               Row().height(80).width('100%')

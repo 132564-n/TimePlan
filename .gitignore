@@ -4,9 +4,15 @@
 /.idea
 **/build
 /.hvigor
+**/.hvigor/
 .cxx
 /.clangd
 /.clang-format
 /.clang-tidy
 **/.test
 /.appanalyzer
+
+# 临时构建产物和备份
+build_*.txt
+temp_bak/
+*.bak

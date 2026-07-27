@@ -146,7 +146,8 @@ export class Database {
           t.title as string,
           t.date as string,
           t.time as string,
-          t.category as '学习' | '工作' | '生活' | '灵感',
+          t.categoryId as string,
+          t.priority as 'high' | 'medium' | 'low',
           t.isCompleted as boolean,
           t.repeat as 'none' | 'daily' | 'weekly' | 'monthly',
           t.remark as string,
@@ -156,7 +157,11 @@ export class Database {
           }) : undefined,
           cDates,
           t.endDate as string,
-          (t.reminderType as 'notification' | 'alarm') || 'notification'
+          t.goalId as string,
+          (t.reminderType as 'notification' | 'alarm') || 'notification',
+          ((t.reminderAdvanceTime as number) || 0) as 0 | 5 | 15 | 30 | 60,
+          t.createdAt as string,
+          t.updatedAt as string
         );
       });
       return tasks;
@@ -186,14 +191,19 @@ export class Database {
       task.title,
       task.date,
       task.time,
-      task.category,
+      task.categoryId,
+      task.priority,
       task.isCompleted,
       task.repeat,
       task.remark,
       task.timeBlocks ? task.timeBlocks.map(b => new TimeBlock(b.startTime, b.endTime, b.reminderId)) : undefined,
       cDates,
       task.endDate,
-      task.reminderType
+      task.goalId,
+      task.reminderType,
+      task.reminderAdvanceTime,
+      task.createdAt,
+      task.updatedAt
     ));
     await this.saveTasks(tasks);
   }
@@ -215,14 +225,19 @@ export class Database {
         task.title,
         task.date,
         task.time,
-        task.category,
+        task.categoryId,
+        task.priority,
         task.isCompleted,
         task.repeat,
         task.remark,
         task.timeBlocks ? task.timeBlocks.map(b => new TimeBlock(b.startTime, b.endTime, b.reminderId)) : undefined,
         cDates,
         task.endDate,
-        task.reminderType
+        task.goalId,
+        task.reminderType,
+        task.reminderAdvanceTime,
+        task.createdAt,
+        task.updatedAt
       );
       await this.saveTasks(tasks);
     }

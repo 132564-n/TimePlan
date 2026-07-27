@@ -1,5 +1,7 @@
 import { Task, TimeBlock } from '../model/Task';
-import { Database } from '../model/Database';
+import { Category } from '../model/Category';
+import { SQLiteDatabase } from '../model/SQLiteDatabase';
+import { SelectOptionItem } from '../model/SelectOptionItem';
 import common from '@ohos.app.ability.common';
 
 @Observed
@@ -18,13 +20,14 @@ class DraftBlock {
 @Entry
 @Component
 struct Detail {
-  @State task: Task = new Task('', '', '', '', '生活');
+  @State task: Task = new Task('', '', '', '', 'default', 'medium');
   @State draftDate: Date = new Date();
   @State draftEndDate: Date | null = null;
   @State blocks: DraftBlock[] = [];
-  private db: Database = Database.getInstance();
+  @State categories: Category[] = [];
+  private db: SQLiteDatabase = SQLiteDatabase.getInstance();
 
-  aboutToAppear() {
+  async aboutToAppear() {
     const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params && params.task) {
       let t = JSON.parse(params.task as string) as Task;
@@ -55,7 +58,8 @@ struct Detail {
       }
       this.blocks = initialBlocks;
     }
-    this.db.init(this.getUIContext().getHostContext() as common.UIAbilityContext);
+    await this.db.init(this.getUIContext().getHostContext() as common.UIAbilityContext);
+    this.categories = await this.db.getCategories();
   }
 
   getRepeatText(repeat: 'none' | 'daily' | 'weekly' | 'monthly'): string {
@@ -95,6 +99,61 @@ struct Detail {
 
   setReminderFromText(text: string) {
     this.task.reminderType = text === '全屏闹钟' ? 'alarm' : 'notification';
+  }
+
+  getReminderAdvanceText(time: 0 | 5 | 15 | 30 | 60): string {
+    switch (time) {
+      case 0: return '准时';
+      case 5: return '提前5分钟';
+      case 15: return '提前15分钟';
+      case 30: return '提前30分钟';
+      case 60: return '提前1小时';
+      default: return '准时';
+    }
+  }
+
+  setReminderAdvanceFromText(text: string) {
+    switch (text) {
+      case '准时': this.task.reminderAdvanceTime = 0; break;
+      case '提前5分钟': this.task.reminderAdvanceTime = 5; break;
+      case '提前15分钟': this.task.reminderAdvanceTime = 15; break;
+      case '提前30分钟': this.task.reminderAdvanceTime = 30; break;
+      case '提前1小时': this.task.reminderAdvanceTime = 60; break;
+      default: this.task.reminderAdvanceTime = 0; break;
+    }
+  }
+
+  getCategoryNameById(categoryId: string): string {
+    for (const cat of this.categories) {
+      if (cat.id === categoryId) {
+        return cat.icon + ' ' + cat.name;
+      }
+    }
+    return '其他';
+  }
+
+  setCategoryByIndex(index: number) {
+    if (index >= 0 && index < this.categories.length) {
+      this.task.categoryId = this.categories[index].id;
+    }
+  }
+
+  getPriorityText(priority: string): string {
+    switch (priority) {
+      case 'high': return '高优先级';
+      case 'medium': return '中优先级';
+      case 'low': return '低优先级';
+      default: return '中优先级';
+    }
+  }
+
+  setPriorityFromText(text: string) {
+    switch (text) {
+      case '高优先级': this.task.priority = 'high'; break;
+      case '中优先级': this.task.priority = 'medium'; break;
+      case '低优先级': this.task.priority = 'low'; break;
+      default: this.task.priority = 'medium'; break;
+    }
   }
 
   async saveChanges() {
@@ -195,17 +254,29 @@ struct Detail {
           Column() {
             Row() {
               Text('分类').fontSize(16).fontColor('#333333')
-              Select([{ value: '学习' }, { value: '工作' }, { value: '生活' }, { value: '灵感' }])
-                .value(this.task.category)
+              if (this.categories.length > 0) {
+                Select(this.categories.map((c: Category) => new SelectOptionItem(c.icon + ' ' + c.name)))
+                  .value(this.getCategoryNameById(this.task.categoryId))
+                  .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
+                  .onSelect((idx: number, val: string) => this.setCategoryByIndex(idx))
+              }
+            }.width('100%').height(50).justifyContent(FlexAlign.SpaceBetween)
+
+            Divider().color('#F0F0F0')
+
+            Row() {
+              Text('优先级').fontSize(16).fontColor('#333333')
+              Select([new SelectOptionItem('高优先级'), new SelectOptionItem('中优先级'), new SelectOptionItem('低优先级')])
+                .value(this.getPriorityText(this.task.priority))
                 .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
-                .onSelect((idx: number, val: string) => this.task.category = val as '学习' | '工作' | '生活' | '灵感')
+                .onSelect((idx: number, val: string) => this.setPriorityFromText(val))
             }.width('100%').height(50).justifyContent(FlexAlign.SpaceBetween)
 
             Divider().color('#F0F0F0')
 
             Row() {
               Text('提醒方式').fontSize(16).fontColor('#333333')
-              Select([{ value: '横幅通知' }, { value: '全屏闹钟' }])
+              Select([new SelectOptionItem('横幅通知'), new SelectOptionItem('全屏闹钟')])
                 .value(this.getReminderText(this.task.reminderType || 'notification'))
                 .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
                 .onSelect((idx: number, val: string) => this.setReminderFromText(val))
@@ -214,8 +285,24 @@ struct Detail {
             Divider().color('#F0F0F0')
 
             Row() {
+              Text('提前提醒').fontSize(16).fontColor('#333333')
+              Select([
+                new SelectOptionItem('准时'),
+                new SelectOptionItem('提前5分钟'),
+                new SelectOptionItem('提前15分钟'),
+                new SelectOptionItem('提前30分钟'),
+                new SelectOptionItem('提前1小时')
+              ])
+                .value(this.getReminderAdvanceText(this.task.reminderAdvanceTime || 0))
+                .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
+                .onSelect((idx: number, val: string) => this.setReminderAdvanceFromText(val))
+            }.width('100%').height(50).justifyContent(FlexAlign.SpaceBetween)
+
+            Divider().color('#F0F0F0')
+
+            Row() {
               Text('重复').fontSize(16).fontColor('#333333')
-              Select([{ value: '不重复' }, { value: '每天' }, { value: '每周' }, { value: '每月' }])
+              Select([new SelectOptionItem('不重复'), new SelectOptionItem('每天'), new SelectOptionItem('每周'), new SelectOptionItem('每月')])
                 .value(this.getRepeatText(this.task.repeat))
                 .font({size: 15}).fontColor('#333333').backgroundColor('transparent')
                 .onSelect((idx: number, val: string) => this.setRepeatFromText(val))

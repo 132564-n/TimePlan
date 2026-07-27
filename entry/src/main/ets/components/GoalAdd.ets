@@ -1,4 +1,5 @@
 import { Goal } from '../model/Goal';
+import { SelectOptionItem } from '../model/SelectOptionItem';
 
 @CustomDialog
 export struct GoalAdd {
@@ -42,7 +43,7 @@ export struct GoalAdd {
 
       Row() {
         Text('目标类型: ').fontSize(14).fontColor('#333333').margin({ right: 8 })
-        Select([{ value: '周目标' }, { value: '月目标' }, { value: '季度目标' }, { value: '年目标' }, { value: '自定义' }])
+        Select([new SelectOptionItem('周目标'), new SelectOptionItem('月目标'), new SelectOptionItem('季度目标'), new SelectOptionItem('年目标'), new SelectOptionItem('自定义')])
           .selected(0).value(this.timeFrame).font({ size: 14 }).fontColor('#333333')
           .onSelect((idx: number, val: string) => {
             this.timeFrame = val;
